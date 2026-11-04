@@ -20,6 +20,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(UDT_SOURCES
         src/api.cpp
         src/buffer.cpp
+        src/cache.cpp
+        src/ccc.cpp
         src/channel.cpp
         src/common.cpp
         src/core.cpp
@@ -33,6 +35,8 @@ set(UDT_SOURCES
 
 set(UDT_HEADERS
         src/udt.h
+        src/ccc.h
+        src/packet.h
 )
 
 # =========================
@@ -123,6 +127,8 @@ if (UDT_BUILD_STATIC)
     )
 endif()
 
-install(FILES src/udt.h
+# ccc.h 必须一起安装：下游使用 UDT_CC（自定义拥塞控制）时需要它，
+# 而 ccc.h 又 include 了 packet.h。
+install(FILES src/udt.h src/ccc.h src/packet.h
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/udt
 )
