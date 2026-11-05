@@ -55,8 +55,14 @@ written by
 
 #ifdef WIN32
 #include <windows.h>
-// 检查是否不是 MinGW 编译器，或者检查是否已经包含了 pthread.h
-#if !defined(__MINGW32__) && !defined(_PTHREAD_H)
+// 这里的 pthread_* 实际是 Win32 HANDLE：common.cpp 的实现全是
+// CreateMutex/CreateEvent/CloseHandle 等 Win32 API，所以类型必须是 HANDLE。
+//
+// 只保留 _PTHREAD_H 判断：如果外部先 include 了真 pthread.h，就说明调用方
+// 用的是 winpthreads，此时不能再 typedef HANDLE，否则重复定义直接编译失败。
+// 不再判断 __MINGW32__ —— MinGW 下本来就该用 HANDLE，之前加这个条件会让
+// llvm-mingw 拿不到任何类型定义（它定义了 __MINGW32__ 但不 include pthread.h）。
+#if !defined(_PTHREAD_H)
 typedef HANDLE pthread_t;
 typedef HANDLE pthread_mutex_t;
 typedef HANDLE pthread_cond_t;
